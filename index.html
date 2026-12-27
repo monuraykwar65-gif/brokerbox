@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrokerBox - Real Estate Listings & Card Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Swiper CSS for Webpage Slider -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .canvas-container {
+            display: none;
+        }
+        .swiper {
+            width: 100%;
+            height: 320px;
+            border-radius: 1rem;
+        }
+        @media (min-width: 640px) {
+            .swiper { height: 420px; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-900 text-slate-100 dark:bg-slate-50 dark:text-slate-900 transition-colors duration-300" id="app-body">
+
+    <!-- Top Navigation Bar -->
+    <header id="main-header" class="bg-slate-900 dark:bg-white border-b border-slate-800 dark:border-slate-200 sticky top-0 z-40 shadow-lg transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-tr from-indigo-500 to-purple-600 p-2.5 rounded-xl text-white shadow-md shadow-indigo-500/20">
+                        <i class="fa-solid font-bold fa-building-user text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">BrokerBox</span>
+                        <span class="hidden sm:inline-block text-xs bg-indigo-500/20 text-indigo-300 dark:text-indigo-600 font-semibold px-2 py-0.5 rounded-full ml-2 border border-indigo-500/30">Pro Suite</span>
+                    </div>
+                </div>
+
+                <!-- Center Nav Links -->
+                <nav class="hidden md:flex items-center space-x-1 bg-slate-800/60 dark:bg-slate-100 p-1 rounded-xl border border-slate-700/50 dark:border-slate-200">
+                    <button id="nav-listings-btn" onclick="switchTab('listings')" class="px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 bg-indigo-600 text-white shadow-sm">
+                        <i class="fa-solid fa-list-ul mr-2"></i>Our Listings
+                    </button>
+                    <button id="nav-add-btn" onclick="switchTab('add')" class="px-4 py-2 text-sm font-medium rounded-lg text-slate-300 dark:text-slate-600 hover:text-white dark:hover:text-slate-900 hover:bg-slate-700/50 dark:hover:bg-slate-200 transition-all duration-200">
+                        <i class="fa-solid fa-plus-circle mr-2"></i>Add Listing
+                    </button>
+                </nav>
+
+                <!-- Plan Status, Theme Toggle & CTA -->
+                <div class="flex items-center space-x-3">
+                    <!-- Theme Toggle Button -->
+                    <button onclick="toggleTheme()" class="bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 border border-slate-700 dark:border-slate-300 p-2.5 rounded-xl text-amber-400 dark:text-indigo-600 transition-all" title="Toggle Light/Dark Mode">
+                        <i id="theme-icon" class="fa-solid fa-sun text-base"></i>
+                    </button>
+
+                    <button onclick="openPlanModal()" class="bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 border border-slate-700/80 dark:border-slate-300 rounded-xl px-3 py-1.5 flex items-center space-x-2 transition-all">
+                        <div class="flex flex-col text-left">
+                            <span class="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Listing Quota</span>
+                            <span class="text-xs font-bold text-amber-400 dark:text-amber-600 flex items-center">
+                                <i class="fa-solid fa-crown mr-1 text-[10px]"></i> Buy +10 Plan
+                            </span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700 dark:bg-slate-300 mx-1"></div>
+                        <span id="plan-counter" class="text-xs font-semibold text-slate-300 dark:text-slate-700">0 / 1 Used</span>
+                    </button>
+                    <button onclick="switchTab('add')" class="md:hidden bg-indigo-600 hover:bg-indigo-500 text-white p-2.5 rounded-xl transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Sub-Nav -->
+            <div class="flex md:hidden border-t border-slate-800/80 dark:border-slate-200 py-2 justify-around">
+                <button id="mobile-nav-listings" onclick="switchTab('listings')" class="flex-1 py-1.5 text-center text-xs font-semibold text-indigo-400 border-b-2 border-indigo-500">
+                    <i class="fa-solid fa-list-ul mr-1"></i> Our Listings
+                </button>
+                <button id="mobile-nav-add" onclick="switchTab('add')" class="flex-1 py-1.5 text-center text-xs font-semibold text-slate-400 dark:text-slate-500">
+                    <i class="fa-solid fa-plus-circle mr-1"></i> Add Listing
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Toast Notification Box -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div id="toast-body" class="bg-slate-800 dark:bg-white border border-slate-700 dark:border-slate-200 text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3">
+                <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+                <span id="toast-message" class="text-sm font-medium">Notification message</span>
+            </div>
+        </div>
+
+        <!-- PUBLIC WEB-PAGE VIEW (Loads when ?view=ID is present in URL) -->
+        <section id="public-webpage-view" class="hidden max-w-xl mx-auto space-y-6">
+            <div class="flex items-center justify-between bg-slate-900 dark:bg-white p-4 rounded-2xl border border-slate-800 dark:border-slate-200 shadow-xl">
+                <div class="flex items-center space-x-2.5">
+                    <div class="bg-indigo-600 p-2 rounded-xl text-white"><i class="fa-solid fa-building-user"></i></div>
+                    <span class="font-extrabold text-white dark:text-slate-900 text-lg">BrokerBox Listing</span>
+                </div>
+                <span class="bg-amber-500/20 text-amber-400 dark:text-amber-600 border border-amber-500/30 text-xs font-bold px-3 py-1 rounded-full">Verified Property</span>
+            </div>
+
+            <div class="bg-slate-900 dark:bg-white p-3 rounded-3xl border border-slate-800 dark:border-slate-200 shadow-xl">
+                <div class="swiper myPublicSwiper">
+                    <div id="public-swiper-wrapper" class="swiper-wrapper"></div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-next text-indigo-400"></div>
+                    <div class="swiper-button-prev text-indigo-400"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 dark:bg-white p-6 rounded-3xl border border-slate-800 dark:border-slate-200 shadow-xl space-y-5">
+                <div class="flex items-start justify-between gap-3">
+                    <h1 id="pub-title" class="text-xl sm:text-2xl font-bold text-white dark:text-slate-900 leading-snug"></h1>
+                    <span id="pub-price" class="bg-indigo-950 dark:bg-indigo-50 border border-indigo-800 dark:border-indigo-200 text-indigo-300 dark:text-indigo-700 text-base sm:text-lg font-extrabold px-3 py-1.5 rounded-xl whitespace-nowrap"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="bg-slate-950 dark:bg-slate-100 p-3.5 rounded-2xl border border-slate-800 dark:border-slate-200 flex items-center space-x-3">
+                        <i class="fa-solid fa-location-dot text-indigo-400 text-lg"></i>
+                        <div>
+                            <span class="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Location</span>
+                            <span id="pub-location" class="text-xs font-bold text-white dark:text-slate-900 truncate block"></span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 dark:bg-slate-100 p-3.5 rounded-2xl border border-slate-800 dark:border-slate-200 flex items-center space-x-3">
+                        <i class="fa-solid fa-ruler-combined text-indigo-400 text-lg"></i>
+                        <div>
+                            <span class="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-semibold block">Area</span>
+                            <span id="pub-area" class="text-xs font-bold text-white dark:text-slate-900 truncate block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Key Features & Description</h3>
+                    <p id="pub-desc" class="text-sm text-slate-300 dark:text-slate-700 bg-slate-950 dark:bg-slate-100 p-4 rounded-2xl border border-slate-800 dark:border-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-950 to-indigo-950/40 dark:from-slate-100 dark:to-indigo-50 p-5 rounded-2xl border border-slate-800 dark:border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] text-indigo-400 dark:text-indigo-600 uppercase tracking-wider font-semibold">Listed By</span>
+                            <h4 id="pub-broker-name" class="text-base font-bold text-white dark:text-slate-900"></h4>
+                        </div>
+                        <span class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 dark:text-emerald-600 flex items-center justify-center font-bold"><i class="fa-solid fa-user-tie"></i></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <a id="pub-call-btn" href="#" class="bg-slate-800 dark:bg-white hover:bg-slate-700 dark:hover:bg-slate-50 text-white dark:text-slate-900 font-semibold py-3 px-3 rounded-xl text-xs text-center border border-slate-700 dark:border-slate-300 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-phone text-indigo-400"></i><span>Call Broker</span>
+                        </a>
+                        <a id="pub-wa-btn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 shadow-md shadow-emerald-600/30">
+                            <i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-xs text-slate-500 pt-2 pb-6">
+                Powered by <span class="font-bold text-slate-400 dark:text-slate-600">BrokerBox Pro</span>
+            </div>
+        </section>
+
+        <!-- DASHBOARD APP VIEW -->
+        <div id="dashboard-app-view" class="space-y-6">
+            <!-- LISTINGS VIEW -->
+            <section id="view-listings" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/40 dark:bg-white p-5 rounded-2xl border border-slate-800 dark:border-slate-200 shadow-sm">
+                    <div>
+                        <h1 class="text-2xl font-bold text-white dark:text-slate-900">Active Properties</h1>
+                        <p class="text-sm text-slate-400 dark:text-slate-500 mt-0.5">Manage, share vertical photo cards or interactive property webpages</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="openPlanModal()" class="bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-400 dark:text-amber-600 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Get +10 Listings (₹299)</span>
+                        </button>
+                        <button onclick="switchTab('add')" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Create New Card</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <div id="empty-state" class="hidden text-center py-16 px-4 bg-slate-900/50 dark:bg-white rounded-2xl border border-dashed border-slate-800 dark:border-slate-200">
+                    <div class="bg-slate-800/80 dark:bg-slate-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-500 text-2xl">
+                        <i class="fa-regular fa-building"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white dark:text-slate-900 mb-1">No Listings Found</h3>
+                    <p class="text-slate-400 dark:text-slate-500 text-sm max-w-md mx-auto mb-6">You haven't added any real estate listings yet. Create your first 4-photo card now to start sharing!</p>
+                    <button onclick="switchTab('add')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add First Property</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ADD / EDIT LISTING FORM VIEW -->
+            <section id="view-add" class="hidden max-w-3xl mx-auto">
+                <div class="bg-slate-900 dark:bg-white border border-slate-800 dark:border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="border-b border-slate-800 dark:border-slate-200 pb-5 mb-6 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white dark:text-slate-900">Property Card Details</h2>
+                            <p class="text-sm text-slate-400 dark:text-slate-500 mt-1">Fill in property details & upload 4 photos to generate card & webpage.</p>
+                        </div>
+                        <span id="form-quota-badge" class="bg-indigo-950 dark:bg-indigo-50 text-indigo-400 dark:text-indigo-700 border border-indigo-800 dark:border-indigo-200 text-xs font-semibold px-3 py-1 rounded-full">Quota: 0/1 Used</span>
+                    </div>
+
+                    <form id="property-form" onsubmit="handleSaveListing(event)" class="space-y-6">
+                        <input type="hidden" id="form-id" value="">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Property Title *</label>
+                                <input type="text" id="form-title" required placeholder="e.g. Luxury 3 BHK Sky Villa" class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Price (₹) *</label>
+                                <input type="text" id="form-price" required placeholder="e.g. ₹1.25 Cr or ₹45,000 / month" class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Built-up Area / Size *</label>
+                                <input type="text" id="form-area" required placeholder="e.g. 1,850 Sq.Ft." class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Location / Address *</label>
+                                <input type="text" id="form-location" required placeholder="e.g. Bandra West, Mumbai" class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Broker Name / Agency *</label>
+                                <input type="text" id="form-broker-name" required placeholder="e.g. Apex Realty Solutions" class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">WhatsApp Contact Number *</label>
+                                <input type="text" id="form-broker-contact" required placeholder="e.g. +91 98765 43210" class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600 mb-2">Key Highlights / Description</label>
+                            <textarea id="form-description" rows="3" placeholder="e.g. Sea view, Modular kitchen, 2 covered parkings, 24/7 power backup..." class="w-full bg-slate-800 dark:bg-slate-50 border border-slate-700 dark:border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl px-4 py-3 text-sm text-white dark:text-slate-900 placeholder-slate-500 outline-none transition-all"></textarea>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">4 Property Photos (Required)</label>
+                                <span class="text-xs text-indigo-400 dark:text-indigo-600 font-medium">Uniform 2x2 Grid Fit</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="relative group aspect-square bg-slate-800 dark:bg-slate-50 rounded-2xl border-2 border-dashed border-slate-700 dark:border-slate-300 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all" onclick="triggerFileInput(0)">
+                                    <img id="preview-0" class="absolute inset-0 w-full h-full object-cover hidden">
+                                    <div id="upload-placeholder-0" class="flex flex-col items-center justify-center p-2 text-center">
+                                        <i class="fa-solid fa-camera text-slate-500 text-xl mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Photo 1</span>
+                                    </div>
+                                    <input type="file" id="file-input-0" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 0)">
+                                </div>
+
+                                <div class="relative group aspect-square bg-slate-800 dark:bg-slate-50 rounded-2xl border-2 border-dashed border-slate-700 dark:border-slate-300 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all" onclick="triggerFileInput(1)">
+                                    <img id="preview-1" class="absolute inset-0 w-full h-full object-cover hidden">
+                                    <div id="upload-placeholder-1" class="flex flex-col items-center justify-center p-2 text-center">
+                                        <i class="fa-solid fa-camera text-slate-500 text-xl mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Photo 2</span>
+                                    </div>
+                                    <input type="file" id="file-input-1" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 1)">
+                                </div>
+
+                                <div class="relative group aspect-square bg-slate-800 dark:bg-slate-50 rounded-2xl border-2 border-dashed border-slate-700 dark:border-slate-300 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all" onclick="triggerFileInput(2)">
+                                    <img id="preview-2" class="absolute inset-0 w-full h-full object-cover hidden">
+                                    <div id="upload-placeholder-2" class="flex flex-col items-center justify-center p-2 text-center">
+                                        <i class="fa-solid fa-camera text-slate-500 text-xl mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Photo 3</span>
+                                    </div>
+                                    <input type="file" id="file-input-2" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 2)">
+                                </div>
+
+                                <div class="relative group aspect-square bg-slate-800 dark:bg-slate-50 rounded-2xl border-2 border-dashed border-slate-700 dark:border-slate-300 hover:border-indigo-500 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all" onclick="triggerFileInput(3)">
+                                    <img id="preview-3" class="absolute inset-0 w-full h-full object-cover hidden">
+                                    <div id="upload-placeholder-3" class="flex flex-col items-center justify-center p-2 text-center">
+                                        <i class="fa-solid fa-camera text-slate-500 text-xl mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Photo 4</span>
+                                    </div>
+                                    <input type="file" id="file-input-3" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 3)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800 dark:border-slate-200">
+                            <button type="button" onclick="switchTab('listings')" class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-400 dark:text-slate-600 hover:text-white dark:hover:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-all">Cancel</button>
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save & Generate</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <div class="canvas-container">
+        <canvas id="card-canvas" width="650" height="1150"></canvas>
+    </div>
+
+    <!-- WEB-PAGE SHARING MODAL -->
+    <div id="webpage-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 dark:bg-white border border-slate-800 dark:border-slate-200 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-in flex flex-col">
+            <div class="p-5 border-b border-slate-800 dark:border-slate-200 flex items-center justify-between bg-slate-900/80 dark:bg-slate-50">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 dark:text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-globe text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white dark:text-slate-900">Interactive Webpage Link</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">Netlify Shareable URL</p>
+                    </div>
+                </div>
+                <button onclick="closeWebpageModal()" class="text-slate-400 hover:text-white dark:hover:text-slate-900 p-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-950 dark:bg-slate-50 border border-slate-800 dark:border-slate-200 rounded-2xl p-3 space-y-2">
+                    <label class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider block">Generated Webpage URL:</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="webpage-url-input" readonly class="w-full bg-slate-900 dark:bg-white border border-slate-700 dark:border-slate-300 rounded-xl px-3 py-2 text-xs text-indigo-300 dark:text-indigo-600 font-mono outline-none select-all">
+                        <button onclick="copyWebpageUrl()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">
+                            <i class="fa-solid fa-copy mr-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-1">
+                    <button id="modal-preview-btn" target="_blank" class="w-full bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 text-white dark:text-slate-900 border border-slate-700 dark:border-slate-300 font-semibold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-indigo-400"></i>
+                        <span>Preview Webpage in New Tab</span>
+                    </button>
+
+                    <button id="modal-wa-share-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Share on WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 dark:border-slate-200 bg-slate-950/50 dark:bg-slate-50 text-center">
+                <button onclick="closeWebpageModal()" class="text-xs text-slate-400 dark:text-slate-600 hover:text-slate-200 dark:hover:text-slate-900">Close Window</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAN UPGRADE & RAZORPAY PAYMENT MODAL -->
+    <div id="plan-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 dark:bg-white border border-slate-800 dark:border-slate-200 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-fade-in flex flex-col">
+            <div class="p-5 border-b border-slate-800 dark:border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 dark:text-amber-600 flex items-center justify-center font-bold text-lg">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white dark:text-slate-900">Broker Listing Package</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">Stackable +10 Listing Top-ups</p>
+                    </div>
+                </div>
+                <button onclick="closePlanModal()" class="text-slate-400 hover:text-white dark:hover:text-slate-900 p-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="bg-slate-950 dark:bg-slate-50 p-4 rounded-2xl border border-slate-800 dark:border-slate-200 space-y-2">
+                    <div class="flex justify-between items-center text-xs text-slate-400 dark:text-slate-500">
+                        <span>Current Active Quota:</span>
+                        <span id="modal-quota-text" class="font-bold text-white dark:text-slate-900">0 / 1 Used</span>
+                    </div>
+                    <div class="w-full bg-slate-800 dark:bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div id="modal-quota-bar" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-950/50 to-purple-950/50 dark:from-indigo-50 dark:to-purple-50 border border-indigo-800/50 dark:border-indigo-200 rounded-2xl p-5 relative overflow-hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-indigo-400 dark:text-indigo-600 uppercase tracking-wider">Top-up Pack</span>
+                            <h4 class="text-2xl font-extrabold text-white dark:text-slate-900 mt-0.5">₹299 <span class="text-xs font-normal text-slate-400 dark:text-slate-500">/ 10 Listings</span></h4>
+                        </div>
+                        <span class="bg-amber-500/20 text-amber-300 dark:text-amber-700 border border-amber-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full">+10 Quota</span>
+                    </div>
+
+                    <ul class="space-y-2 text-xs text-slate-300 dark:text-slate-700 pt-2 border-t border-indigo-900/50 dark:border-indigo-100">
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-check text-emerald-400 dark:text-emerald-600 mr-2"></i> Adds 10 New Property Listings instantly
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-check text-emerald-400 dark:text-emerald-600 mr-2"></i> Stacks on top of existing remaining quota
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-check text-emerald-400 dark:text-emerald-600 mr-2"></i> Secure Razorpay Checkout (UPI, Cards, Netbanking)
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="openRazorpayLink()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Step 1: Pay ₹299 via Razorpay</span>
+                    </button>
+                    <button onclick="confirmPaymentActivation()" class="w-full bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 border border-slate-700 dark:border-slate-300 text-emerald-400 dark:text-emerald-600 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Step 2: Payment Ho Gaya? Activate +10 Quota</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Share Modal -->
+    <div id="share-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 dark:bg-white border border-slate-800 dark:border-slate-200 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-in flex flex-col max-h-[90vh]">
+            <div class="p-5 border-b border-slate-800 dark:border-slate-200 flex items-center justify-between bg-slate-900/80 dark:bg-slate-50">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 dark:text-emerald-600 flex items-center justify-center">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white dark:text-slate-900">Share Card on WhatsApp</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">Desktop / Browser Fallback Mode</p>
+                    </div>
+                </div>
+                <button onclick="closeShareModal()" class="text-slate-400 hover:text-white dark:hover:text-slate-900 p-2 rounded-lg hover:bg-slate-800 dark:hover:bg-slate-200 transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-grow">
+                <div class="relative bg-slate-950 dark:bg-slate-100 border border-slate-800 dark:border-slate-200 rounded-2xl p-2 text-center group">
+                    <img id="modal-card-img" class="max-h-[320px] mx-auto rounded-xl object-contain shadow-md" alt="Property Vertical Card">
+                    <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-2 block font-mono">650 × 1150 px PNG Preview</span>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <button id="modal-download-btn" class="w-full bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 text-white dark:text-slate-900 border border-slate-700 dark:border-slate-300 font-semibold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-between">
+                        <span class="flex items-center space-x-2 text-sm">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-bold flex items-center justify-center">1</span>
+                            <span>Download Image Card</span>
+                        </span>
+                        <i class="fa-solid fa-download text-indigo-400"></i>
+                    </button>
+
+                    <button id="modal-whatsapp-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-between">
+                        <span class="flex items-center space-x-2 text-sm">
+                            <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <span>Open WhatsApp & Paste Details</span>
+                        </span>
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Swiper JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Application Script Logic -->
+    <script>
+        const DEFAULT_PHOTOS = [
+            "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=600&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&auto=format&fit=crop&q=80"
+        ];
+
+        let listings = [
+            {
+                id: 'sample-1',
+                title: '3 BHK Ultra Luxury Sky Villa',
+                price: '₹2.45 Crore',
+                area: '2,250 Sq.Ft.',
+                location: 'Worli Sea Face, Mumbai',
+                description: 'Panoramic sea views, Italian marble flooring, 2 dedicated parking bays & private elevator access.',
+                brokerName: 'Royal Crest Realtors',
+                brokerContact: '+91 98200 12345',
+                photos: [...DEFAULT_PHOTOS]
+            }
+        ];
+
+        let currentPhotos = [null, null, null, null];
+        let maxQuotaAllowed = 1;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadStateFromStorage();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const viewId = urlParams.get('view');
+
+            if (viewId) {
+                renderPublicWebpage(viewId);
+            } else {
+                document.getElementById('public-webpage-view').classList.add('hidden');
+                document.getElementById('dashboard-app-view').classList.remove('hidden');
+                renderListings();
+                updatePlanCounter();
+            }
+        });
+
+        // Theme Toggle Logic
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                localStorage.setItem('brokerbox_theme', 'light');
+                themeIcon.className = "fa-solid fa-moon text-base";
+            } else {
+                htmlEl.classList.add('dark');
+                localStorage.setItem('brokerbox_theme', 'dark');
+                themeIcon.className = "fa-solid fa-sun text-base text-amber-400";
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('brokerbox_theme') || 'dark';
+            const themeIcon = document.getElementById('theme-icon');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun text-base text-amber-400";
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = "fa-solid fa-moon text-base";
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const savedQuota = localStorage.getItem('brokerbox_max_quota');
+                if (savedQuota) {
+                    maxQuotaAllowed = parseInt(savedQuota, 10);
+                } else {
+                    maxQuotaAllowed = 1;
+                }
+                const savedListings = localStorage.getItem('brokerbox_listings');
+                if (savedListings) listings = JSON.parse(savedListings);
+            } catch (e) {
+                console.error("Storage error", e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem('brokerbox_max_quota', maxQuotaAllowed);
+                localStorage.setItem('brokerbox_listings', JSON.stringify(listings));
+            } catch (e) {
+                console.error("Storage error", e);
+            }
+        }
+
+        function renderPublicWebpage(propertyId) {
+            document.getElementById('dashboard-app-view').classList.add('hidden');
+            document.getElementById('main-header').classList.add('hidden');
+            const webpageSection = document.getElementById('public-webpage-view');
+            webpageSection.classList.remove('hidden');
+
+            const item = listings.find(l => l.id === propertyId);
+            if (!item) {
+                webpageSection.innerHTML = `
+                    <div class="text-center py-20 space-y-4">
+                        <div class="text-amber-400 text-4xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h2 class="text-xl font-bold text-white dark:text-slate-900">Property Not Found</h2>
+                        <p class="text-sm text-slate-400 dark:text-slate-500">This property listing might have been removed or updated by the broker.</p>
+                        <a href="${window.location.origin + window.location.pathname}" class="inline-block bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">Open BrokerBox</a>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('pub-title').textContent = item.title;
+            document.getElementById('pub-price').textContent = item.price;
+            document.getElementById('pub-location').textContent = item.location;
+            document.getElementById('pub-area').textContent = item.area;
+            document.getElementById('pub-desc').textContent = item.description || 'Contact broker for full property details.';
+            document.getElementById('pub-broker-name').textContent = item.brokerName;
+
+            document.getElementById('pub-call-btn').href = `tel:${item.brokerContact}`;
+            document.getElementById('pub-wa-btn').href = `https://api.whatsapp.com/send?phone=${encodeURIComponent(item.brokerContact)}&text=${encodeURIComponent('Hi, I am interested in your property listing: ' + item.title)}`;
+
+            const swiperWrapper = document.getElementById('public-swiper-wrapper');
+            swiperWrapper.innerHTML = '';
+            const photos = item.photos || DEFAULT_PHOTOS;
+            photos.forEach((url, i) => {
+                swiperWrapper.innerHTML += `
+                    <div class="swiper-slide flex items-center justify-center bg-slate-950 dark:bg-slate-100 aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border border-slate-800 dark:border-slate-200">
+                        <img src="${url}" class="w-full h-full object-cover" alt="Property Photo ${i+1}">
+                    </div>
+                `;
+            });
+
+            setTimeout(() => {
+                new Swiper(".myPublicSwiper", {
+                    pagination: { el: ".swiper-pagination", dynamicBullets: true },
+                    navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+                });
+            }, 100);
+        }
+
+        function switchTab(tab) {
+            const viewListings = document.getElementById('view-listings');
+            const viewAdd = document.getElementById('view-add');
+            const btnListings = document.getElementById('nav-listings-btn');
+            const btnAdd = document.getElementById('nav-add-btn');
+            const mNavListings = document.getElementById('mobile-nav-listings');
+            const mNavAdd = document.getElementById('mobile-nav-add');
+
+            if (tab === 'listings') {
+                viewListings.classList.remove('hidden');
+                viewAdd.classList.add('hidden');
+                btnListings.className = "px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-sm";
+                btnAdd.className = "px-4 py-2 text-sm font-medium rounded-lg text-slate-300 dark:text-slate-600 hover:text-white dark:hover:text-slate-900 hover:bg-slate-700/50 dark:hover:bg-slate-200";
+                mNavListings.className = "flex-1 py-1.5 text-center text-xs font-semibold text-indigo-400 border-b-2 border-indigo-500";
+                mNavAdd.className = "flex-1 py-1.5 text-center text-xs font-semibold text-slate-400 dark:text-slate-500";
+            } else {
+                if (listings.length >= maxQuotaAllowed && !document.getElementById('form-id').value) {
+                    showToast(`Limit reached! You have used ${listings.length}/${maxQuotaAllowed} slot. Please buy +10 plan.`, 'warning');
+                    openPlanModal();
+                    return;
+                }
+                viewListings.classList.add('hidden');
+                viewAdd.classList.remove('hidden');
+                btnAdd.className = "px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-sm";
+                btnListings.className = "px-4 py-2 text-sm font-medium rounded-lg text-slate-300 dark:text-slate-600 hover:text-white dark:hover:text-slate-900 hover:bg-slate-700/50 dark:hover:bg-slate-200";
+                mNavAdd.className = "flex-1 py-1.5 text-center text-xs font-semibold text-indigo-400 border-b-2 border-indigo-500";
+                mNavListings.className = "flex-1 py-1.5 text-center text-xs font-semibold text-slate-400 dark:text-slate-500";
+            }
+        }
+
+        function renderListings() {
+            const grid = document.getElementById('listings-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = '';
+
+            if (listings.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            listings.forEach(item => {
+                const cardHtml = `
+                    <div class="bg-slate-900 dark:bg-white border border-slate-800 dark:border-slate-200 rounded-3xl overflow-hidden shadow-lg flex flex-col group">
+                        <div class="grid grid-cols-2 aspect-[4/3] bg-slate-950 dark:bg-slate-100 gap-0.5 relative overflow-hidden">
+                            ${(item.photos || DEFAULT_PHOTOS).slice(0, 4).map((imgUrl, i) => `
+                                <div class="relative w-full h-full overflow-hidden">
+                                    <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='${DEFAULT_PHOTOS[i]}'">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h3 class="font-bold text-white dark:text-slate-900 text-base line-clamp-1">${escapeHtml(item.title)}</h3>
+                                    <span class="text-indigo-400 dark:text-indigo-600 font-extrabold text-sm whitespace-nowrap bg-indigo-950/60 dark:bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-800/40 dark:border-indigo-200">${escapeHtml(item.price)}</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs text-slate-400 dark:text-slate-500 mb-4">
+                                    <p class="flex items-center text-slate-300 dark:text-slate-700"><i class="fa-solid fa-location-dot w-4 text-indigo-400"></i><span class="truncate">${escapeHtml(item.location)}</span></p>
+                                    <p class="flex items-center"><i class="fa-solid fa-ruler-combined w-4 text-indigo-400"></i><span>${escapeHtml(item.area)}</span></p>
+                                </div>
+                            </div>
+                            <div class="space-y-2 pt-3 border-t border-slate-800/80 dark:border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <button onclick="shareCardToWhatsApp('${item.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 shadow-md shadow-emerald-600/20">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i><span>Share Card</span>
+                                    </button>
+                                    <button onclick="sharePropertyWebpage('${item.id}')" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition-all flex items-center justify-center space-x-1.5 shadow-md shadow-indigo-600/20" title="Share Interactive Webpage">
+                                        <i class="fa-solid fa-globe text-sm"></i><span>Share Webpage</span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <button onclick="downloadCardImage('${item.id}')" class="flex-1 bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 text-slate-300 dark:text-slate-700 hover:text-white dark:hover:text-slate-900 py-2 rounded-xl border border-slate-700 dark:border-slate-300 text-xs font-medium"><i class="fa-solid fa-download mr-1"></i> Download</button>
+                                    <button onclick="editListing('${item.id}')" class="bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-slate-200 text-slate-300 dark:text-slate-700 hover:text-white dark:hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-700 dark:border-slate-300 text-xs font-medium" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                    <button onclick="deleteListing('${item.id}')" class="bg-slate-800 dark:bg-slate-100 hover:bg-red-900/40 dark:hover:bg-red-50 text-slate-400 dark:text-slate-500 hover:text-red-400 dark:hover:text-red-600 px-3 py-2 rounded-xl border border-slate-700 dark:border-slate-300 text-xs font-medium" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        function sharePropertyWebpage(id) {
+            const item = listings.find(l => l.id === id);
+            if (!item) return;
+
+            const baseUrl = window.location.origin + window.location.pathname;
+            const webpageUrl = `${baseUrl}?view=${item.id}`;
+
+            const shareText = `🏠 *${item.title}*\n💰 *Price:* ${item.price}\n📍 *Location:* ${item.location}\n\n👉 *Interactive Property Webpage:* ${webpageUrl}\n\n📞 *Contact Broker:* ${item.brokerName} (${item.brokerContact})`;
+
+            document.getElementById('webpage-url-input').value = webpageUrl;
+            document.getElementById('modal-preview-btn').onclick = () => window.open(webpageUrl, '_blank');
+            document.getElementById('modal-wa-share-btn').onclick = () => {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+            };
+
+            document.getElementById('webpage-modal').classList.remove('hidden');
+        }
+
+        function closeWebpageModal() {
+            document.getElementById('webpage-modal').classList.add('hidden');
+        }
+
+        function copyWebpageUrl() {
+            const input = document.getElementById('webpage-url-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            showToast('Webpage link copied to clipboard!', 'success');
+        }
+
+        function triggerFileInput(index) { document.getElementById(`file-input-${index}`).click(); }
+
+        function handlePhotoUpload(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentPhotos[index] = e.target.result;
+                const img = document.getElementById(`preview-${index}`);
+                const placeholder = document.getElementById(`upload-placeholder-${index}`);
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleSaveListing(e) {
+            e.preventDefault();
+            const editId = document.getElementById('form-id').value;
+            const title = document.getElementById('form-title').value.trim();
+            const price = document.getElementById('form-price').value.trim();
+            const area = document.getElementById('form-area').value.trim();
+            const location = document.getElementById('form-location').value.trim();
+            const brokerName = document.getElementById('form-broker-name').value.trim();
+            const brokerContact = document.getElementById('form-broker-contact').value.trim();
+            const description = document.getElementById('form-description').value.trim();
+            const finalPhotos = currentPhotos.map((p, idx) => p || DEFAULT_PHOTOS[idx]);
+
+            if (editId) {
+                const index = listings.findIndex(l => l.id === editId);
+                if (index !== -1) {
+                    listings[index] = { id: editId, title, price, area, location, description, brokerName, brokerContact, photos: finalPhotos };
+                    showToast('Property updated successfully!');
+                }
+            } else {
+                if (listings.length >= maxQuotaAllowed) {
+                    showToast(`Free limit reached (1 listing)! Please buy +10 Plan.`, 'error');
+                    openPlanModal();
+                    return;
+                }
+                listings.unshift({ id: 'property-' + Date.now(), title, price, area, location, description, brokerName, brokerContact, photos: finalPhotos });
+                showToast('Property card & webpage generated!');
+            }
+            saveStateToStorage();
+            resetForm();
+            updatePlanCounter();
+            switchTab('listings');
+        }
+
+        function resetForm() {
+            document.getElementById('property-form').reset();
+            document.getElementById('form-id').value = '';
+            currentPhotos = [null, null, null, null];
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`preview-${i}`).classList.add('hidden');
+                document.getElementById(`upload-placeholder-${i}`).classList.remove('hidden');
+            }
+        }
+
+        function editListing(id) {
+            const item = listings.find(l => l.id === id);
+            if (!item) return;
+            document.getElementById('form-id').value = item.id;
+            document.getElementById('form-title').value = item.title || '';
+            document.getElementById('form-price').value = item.price || '';
+            document.getElementById('form-area').value = item.area || '';
+            document.getElementById('form-location').value = item.location || '';
+            document.getElementById('form-broker-name').value = item.brokerName || '';
+            document.getElementById('form-broker-contact').value = item.brokerContact || '';
+            document.getElementById('form-description').value = item.description || '';
+            currentPhotos = [...(item.photos || DEFAULT_PHOTOS)];
+            for (let i = 0; i < 4; i++) {
+                if (currentPhotos[i]) {
+                    const img = document.getElementById(`preview-${i}`);
+                    img.src = currentPhotos[i];
+                    img.classList.remove('hidden');
+                    document.getElementById(`upload-placeholder-${i}`).classList.add('hidden');
+                }
+            }
+            switchTab('add');
+        }
+
+        function deleteListing(id) {
+            listings = listings.filter(l => l.id !== id);
+            saveStateToStorage();
+            renderListings();
+            updatePlanCounter();
+            showToast('Listing removed.');
+        }
+
+        function updatePlanCounter() {
+            const text = `${listings.length} / ${maxQuotaAllowed} Used`;
+            document.getElementById('plan-counter').textContent = text;
+            document.getElementById('form-quota-badge').textContent = `Quota: ${text}`;
+        }
+
+        function openPlanModal() {
+            const used = listings.length;
+            const pct = Math.min(100, Math.round((used / maxQuotaAllowed) * 100));
+            document.getElementById('modal-quota-text').textContent = `${used} / ${maxQuotaAllowed} Used`;
+            document.getElementById('modal-quota-bar').style.width = `${pct}%`;
+            document.getElementById('plan-modal').classList.remove('hidden');
+        }
+
+        function closePlanModal() { document.getElementById('plan-modal').classList.add('hidden'); }
+
+        function openRazorpayLink() {
+            const razorpayUrl = "https://rzp.io/rzp/gWLlFDfg";
+            window.open(razorpayUrl, '_blank');
+            showToast('Razorpay payment page opened in new tab. Complete payment there.', 'info');
+        }
+
+        function confirmPaymentActivation() {
+            const confirmed = confirm("Kya aapne Razorpay par ₹299 ka payment successful kar diya hai? OK click karte hi aapke account me +10 listings automatically add ho jayengi.");
+            if (confirmed) {
+                maxQuotaAllowed += 10;
+                saveStateToStorage();
+                updatePlanCounter();
+                closePlanModal();
+                showToast('🎉 Success! +10 Listings added to your account.', 'success');
+            }
+        }
+
+        async function drawCanvasCard(listing) {
+            const canvas = document.getElementById('card-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = 650, height = 1150;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, width, 580);
+
+            const photos = (listing.photos || DEFAULT_PHOTOS).slice(0, 4);
+            const loadedImages = await Promise.all(photos.map(src => {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.onerror = () => {
+                        const fallback = new Image();
+                        fallback.crossOrigin = 'anonymous';
+                        fallback.onload = () => resolve(fallback);
+                        fallback.src = DEFAULT_PHOTOS[0];
+                    };
+                    img.src = src;
+                });
+            }));
+
+            const gridPadding = 20, gap = 10;
+            const cellW = (width - (gridPadding * 2) - gap) / 2, cellH = 250;
+            const gridCoords = [
+                { x: gridPadding, y: gridPadding },
+                { x: gridPadding + cellW + gap, y: gridPadding },
+                { x: gridPadding, y: gridPadding + cellH + gap },
+                { x: gridPadding + cellW + gap, y: gridPadding + cellH + gap }
+            ];
+
+            loadedImages.forEach((img, idx) => {
+                if (idx < 4) {
+                    const coord = gridCoords[idx];
+                    ctx.save();
+                    drawRoundedRect(ctx, coord.x, coord.y, cellW, cellH, 16);
+                    ctx.clip();
+                    const imgAspect = img.width / img.height;
+                    const cellAspect = cellW / cellH;
+                    let renderW = cellW, renderH = cellH, offsetX = 0, offsetY = 0;
+                    if (imgAspect > cellAspect) {
+                        renderW = cellH * imgAspect;
+                        offsetX = (cellW - renderW) / 2;
+                    } else {
+                        renderH = cellW / imgAspect;
+                        offsetY = (cellH - renderH) / 2;
+                    }
+                    ctx.drawImage(img, coord.x + offsetX, coord.y + offsetY, renderW, renderH);
+                    ctx.restore();
+                }
+            });
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            drawRoundedRect(ctx, 30, 30, 150, 32, 10);
+            ctx.fill();
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('★ EXCLUSIVE LISTING', 42, 51);
+
+            const boxY = 550;
+            ctx.fillStyle = '#1e293b';
+            drawRoundedRect(ctx, 20, boxY, width - 40, 570, 24);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.fillText(truncateText(ctx, listing.title || 'Property', 570), 45, boxY + 55);
+
+            ctx.fillStyle = '#4f46e5';
+            drawRoundedRect(ctx, 45, boxY + 80, 220, 44, 12);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'extrabold 20px Inter, sans-serif';
+            ctx.fillText(listing.price || 'Price on Request', 60, boxY + 109);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 16px Inter, sans-serif';
+            ctx.fillText('📍 ' + truncateText(ctx, listing.location || '', 550), 45, boxY + 160);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 16px Inter, sans-serif';
+            ctx.fillText('📐 Built-up Area: ' + (listing.area || ''), 45, boxY + 195);
+
+            const brokerY = boxY + 380;
+            ctx.fillStyle = '#0f172a';
+            drawRoundedRect(ctx, 45, brokerY, width - 90, 150, 20);
+            ctx.fill();
+
+            ctx.fillStyle = '#818cf8';
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.fillText('FOR ENQUIRIES CONTACT BROKER:', 65, brokerY + 32);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.fillText(truncateText(ctx, listing.brokerName || '', 530), 65, brokerY + 62);
+
+            ctx.fillStyle = '#059669';
+            drawRoundedRect(ctx, 65, brokerY + 80, width - 130, 52, 14);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'extrabold 28px Inter, sans-serif';
+            ctx.fillText('💬 ' + (listing.brokerContact || ''), 85, brokerY + 117);
+
+            return canvas;
+        }
+
+        async function shareCardToWhatsApp(id) {
+            const listing = listings.find(l => l.id === id);
+            if (!listing) return;
+            showToast('Generating vertical card...', 'info');
+            const canvas = await drawCanvasCard(listing);
+            const textDetails = `🏠 *${listing.title}*\n💰 *Price:* ${listing.price}\n📍 *Location:* ${listing.location}\n📞 *Contact:* ${listing.brokerContact}`;
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const file = new File([blob], `Property-Card.png`, { type: 'image/png' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: listing.title, text: textDetails });
+                        return;
+                    } catch (err) {}
+                }
+                openDesktopShareModal(canvas.toDataURL('image/png'), textDetails, file, `Property-Card.png`);
+            }, 'image/png', 1.0);
+        }
+
+        function openDesktopShareModal(imgDataUrl, textDetails, fileBlob, fileName) {
+            const modal = document.getElementById('share-modal');
+            document.getElementById('modal-card-img').src = imgDataUrl;
+            document.getElementById('modal-download-btn').onclick = () => {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = imgDataUrl;
+                link.click();
+            };
+            document.getElementById('modal-whatsapp-btn').onclick = () => {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(textDetails)}`, '_blank');
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+
+        async function downloadCardImage(id) {
+            const listing = listings.find(l => l.id === id);
+            if (!listing) return;
+            const canvas = await drawCanvasCard(listing);
+            const link = document.createElement('a');
+            link.download = `property-card.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function drawRoundedRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        function truncateText(ctx, text, maxWidth) {
+            if (ctx.measureText(text).width <= maxWidth) return text;
+            let truncated = text;
+            while (truncated.length > 0 && ctx.measureText(truncated + '...').width > maxWidth) {
+                truncated = truncated.slice(0, -1);
+            }
+            return truncated + '...';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
